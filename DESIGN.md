@@ -20,7 +20,44 @@ colors:
   dark-rule: "#41434D"
 ---
 
-# Design direction
+# Home modes
+
+Edit `PORTFOLIO_CONFIG` in `src/common/portfolio.config.ts` and rebuild.
+`mode: "3d"` opens the studio. `mode: "flat"` restores the original home
+described below. Both modes use the same routes and career records.
+
+For the studio, set `featuredProjects` to three to five distinct detail paths,
+without the deployment prefix. Array order controls the rooms and text.
+Entering a project triggers a timed drawing and a path from the left entrance
+or previous door. The same plan supplies the texture on the 3D desk.
+`src/pages/studio/planNavigation.ts` aligns the article after a wheel or touch
+gesture, leaving space to scroll through tall content. A dot and leader line
+on the sticky plan connect the room to its title once scrolling settles.
+They stay hidden in transit. Select another room to jump to its
+information, or open the current room to visit its detail page.
+
+The studio uses Lenis for wheel scrolling and GSAP for camera and section
+transitions, even when the OS requests reduced motion. The header pause button
+saves the visitor's preference in `studio-motion` and shows the completed plan
+and a still render. A missing model also falls back to the still. Click, tap
+or use the keyboard on the desk octopus to switch its pink and blue fabrics
+and show a brief cluster of hearts.
+Activate the chair to play the one-shot `Stretch` clip in `avatar.glb`.
+The figure turns toward the camera, stretches and resumes `Typing`.
+Zooming into the plan resets the pose. The chair travels with the avatar,
+so regenerate `workspace.glb` and `avatar.glb` together.
+The K in `public/favicon/mark.svg` is the source for the header and icon set.
+
+Regenerate the GLBs and reduced-motion still with Blender 5.3 from the repository root
+using `blender --background --factory-startup --python-exit-code 1 --python tools/workspace.py`.
+The generator keeps the bundled World Studio screen when the sibling
+`blog-assets` checkout is absent. With Vite on port 5168 and Playwright and
+Chromium installed, run `node tools/render-studio-posters.cjs` after changes to
+the scene, lighting or plan layout. It captures the first Three.js frame for
+each theme to display while the models load. Run `node tools/check-studio.cjs`
+for the browser check.
+
+# Flat home and shared page design
 
 This is a backend engineer's portfolio for technical reviewers and recruiters.
 The main path is introduction, project discovery, then implementation evidence.

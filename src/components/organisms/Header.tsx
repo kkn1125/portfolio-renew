@@ -1,6 +1,9 @@
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
 import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
+import PauseRounded from "@mui/icons-material/PauseRounded";
+import PlayArrowRounded from "@mui/icons-material/PlayArrowRounded";
+import { getImageUrl } from "@libs/getResource";
 import { IconButton, Menu, MenuItem } from "@mui/material";
 import { useThemeMode } from "@providers/AppThemeProvider";
 import { useState } from "react";
@@ -12,7 +15,13 @@ const links = [
   { label: "소개", to: "/about" },
 ];
 
-export default function Header() {
+export default function Header({
+  reduced,
+  toggleMotion,
+}: {
+  reduced: boolean;
+  toggleMotion?: () => void;
+}) {
   const { mode, toggleMode } = useThemeMode();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   return (
@@ -22,6 +31,12 @@ export default function Header() {
       </a>
       <div className="page-shell header-inner">
         <Link to="/" className="wordmark" aria-label="김경남 포트폴리오 홈">
+          <img
+            src={getImageUrl("/favicon/mark.svg")}
+            width="40"
+            height="40"
+            alt=""
+          />
           <strong>김경남</strong>
           <span>Backend Engineer</span>
         </Link>
@@ -35,6 +50,19 @@ export default function Header() {
         </nav>
         <div className="header-actions">
           <ResumeControl />
+          {toggleMotion && (
+            <IconButton
+              onClick={toggleMotion}
+              aria-label={reduced ? "움직임 켜기" : "움직임 줄이기"}
+              title={reduced ? "움직임 켜기" : "움직임 줄이기"}
+            >
+              {reduced ? (
+                <PlayArrowRounded fontSize="small" />
+              ) : (
+                <PauseRounded fontSize="small" />
+              )}
+            </IconButton>
+          )}
           <IconButton
             onClick={toggleMode}
             aria-label={

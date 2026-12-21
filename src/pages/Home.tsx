@@ -1,4 +1,6 @@
 import CareerList from "@components/organisms/CareerList";
+import { PORTFOLIO_CONFIG } from "@common/portfolio.config";
+import StudioHome from "./studio/StudioHome";
 import { getImageUrl } from "@libs/getResource";
 import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
 import ArrowOutwardOutlinedIcon from "@mui/icons-material/ArrowOutwardOutlined";
@@ -9,6 +11,13 @@ import { sideNuvia } from "@storage/side-projects/side.nuvia";
 import { Link } from "react-router-dom";
 
 export default function Home() {
+  if (PORTFOLIO_CONFIG.mode === "3d") {
+    return (
+      <StudioHome>
+        <Career />
+      </StudioHome>
+    );
+  }
   return (
     <div className="page-shell">
       <section className="home-opening">
@@ -79,20 +88,7 @@ export default function Home() {
           ))}
         </div>
       </section>
-      <section id="career" className="page-section">
-        <div className="section-intro">
-          <Typography variant="h2" component="h2">
-            개발과 운영의 경험
-          </Typography>
-          <div>
-            <p>{Information.description[1]}</p>
-            <Link to="/portfolio?type=professional" className="text-link">
-              실무 프로젝트 전체 보기 <ArrowForwardOutlinedIcon />
-            </Link>
-          </div>
-        </div>
-        <CareerList />
-      </section>
+      <Career />
       <section className="closing-section">
         <Typography variant="h2" component="h2">
           더 알아보기
@@ -120,5 +116,24 @@ export default function Home() {
         </div>
       </section>
     </div>
+  );
+}
+
+function Career() {
+  return (
+    <section id="career" className="page-section">
+      <div className="section-intro">
+        <Typography variant="h2" component="h2">
+          개발과 운영의 경험
+        </Typography>
+        <div>
+          <p>{Information.description[1]}</p>
+          <Link to="/portfolio?type=professional" className="text-link">
+            실무 프로젝트 전체 보기 <ArrowForwardOutlinedIcon />
+          </Link>
+        </div>
+      </div>
+      <CareerList />
+    </section>
   );
 }
