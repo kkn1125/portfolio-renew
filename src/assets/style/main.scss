@@ -262,6 +262,51 @@ svg {
   color: var(--muted);
   opacity: 1;
 }
+.resume-preview {
+  .MuiDialogTitle-root {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: var(--space-3);
+    font-weight: 700;
+  }
+  .MuiDialogActions-root {
+    padding: 0 var(--space-6) var(--space-4);
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  [role="status"] {
+    margin-right: auto;
+    font-size: 0.875rem;
+    color: var(--accent);
+  }
+  label {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  select,
+  textarea {
+    display: block;
+    width: 100%;
+    font-size: 1rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+  }
+  select {
+    min-height: 44px;
+    padding-inline: var(--space-3);
+    margin-block: var(--space-1) var(--space-4);
+  }
+  textarea {
+    height: clamp(10rem, 50dvh, 34rem);
+    background: var(--surface-muted);
+    padding: var(--space-4);
+    line-height: 1.75;
+    resize: vertical;
+  }
+}
 .home-opening {
   padding-block: clamp(4rem, 7vw, 7rem) var(--space-24);
 }
@@ -1271,6 +1316,14 @@ svg {
   .resume-command label {
     display: none;
   }
+  .resume-preview .MuiDialog-paper {
+    margin: var(--space-3);
+    width: calc(100% - 1.5rem);
+  }
+  .resume-preview [role="status"] {
+    width: 100%;
+    min-height: 1.75em;
+  }
   .not-found {
     padding-block: var(--space-16);
   }
@@ -1316,6 +1369,7 @@ svg {
   .site-header,
   .site-footer,
   .resume-command,
+  .resume-preview,
   .intro-actions,
   .detail-rail nav,
   .detail-ending,

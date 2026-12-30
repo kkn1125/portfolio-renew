@@ -1,20 +1,32 @@
-import { getResumeText } from "@libs/getResumeText";
+import { getResumeText, resumeFields } from "@libs/getResumeText";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
-import { Alert, Button, IconButton, Snackbar } from "@mui/material";
+import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
+import {
+  Alert,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Snackbar,
+} from "@mui/material";
 import { useEffect, useRef, useState } from "react";
+
+const fields = [{ title: "전체 이력서", text: getResumeText() }, ...resumeFields];
 
 export default function ResumeControl() {
   const [open, setOpen] = useState(false);
   const [command, setCommand] = useState("");
-  const [message, setMessage] = useState<{
-    text: string;
-    error: boolean;
-  } | null>(null);
+  const [preview, setPreview] = useState<number | null>(null);
+  const [unknown, setUnknown] = useState(false);
+  const [message, setMessage] = useState("");
   const previousFocus = useRef<HTMLElement | null>(null);
 
   function closeCommand() {
     setOpen(false);
     setCommand("");
+    setUnknown(false);
     previousFocus.current?.focus();
     previousFocus.current = null;
   }
@@ -23,7 +35,7 @@ export default function ResumeControl() {
     function handleKey(event: KeyboardEvent) {
       const target = event.target as HTMLElement | null;
       const editing = target?.closest(
-        'input, textarea, select, [contenteditable="true"]',
+        'input, textarea, select, [contenteditable="true"], [role="dialog"]',
       );
       if (event.isComposing) return;
       if (
@@ -37,12 +49,7 @@ export default function ResumeControl() {
         previousFocus.current = document.activeElement as HTMLElement;
         setOpen(true);
       }
-      if (event.key === "Escape") {
-        setOpen(false);
-        setCommand("");
-        previousFocus.current?.focus();
-        previousFocus.current = null;
-      }
+      if (event.key === "Escape" && previousFocus.current) closeCommand();
       if (
         event.ctrlKey &&
         event.shiftKey &&
@@ -57,16 +64,17 @@ export default function ResumeControl() {
     return () => window.removeEventListener("keydown", handleKey);
   }, []);
 
-  async function copy() {
+  function closePreview() {
+    setPreview(null);
+    setMessage("");
+  }
+
+  async function copy(index: number) {
     try {
-      await navigator.clipboard.writeText(getResumeText());
-      setMessage({ text: "경력기술서를 복사했습니다.", error: false });
-      closeCommand();
+      await navigator.clipboard.writeText(fields[index].text);
+      setMessage(index === 0 ? "전체 이력서를 복사했습니다." : "선택한 항목을 복사했습니다.");
     } catch {
-      setMessage({
-        text: "복사하지 못했습니다. 브라우저의 클립보드 권한을 확인하고 다시 시도해 주세요.",
-        error: true,
-      });
+      setMessage("클립보드에 접근할 수 없습니다. 미리보기에서 직접 선택해 복사해 주세요.");
     }
   }
 
@@ -78,12 +86,10 @@ export default function ResumeControl() {
           aria-label="명령 입력"
           onSubmit={(event) => {
             event.preventDefault();
-            if (command === "copyResume") void copy();
-            else
-              setMessage({
-                text: "알 수 없는 명령입니다.",
-                error: true,
-              });
+            if (command === "copyResume") {
+              closeCommand();
+              setPreview(0);
+            } else setUnknown(true);
           }}
         >
           <label htmlFor="resume-command-input">명령</label>
@@ -100,16 +106,65 @@ export default function ResumeControl() {
           </IconButton>
         </form>
       )}
-      <Snackbar
-        open={!!message}
-        autoHideDuration={message?.error ? null : 4000}
-        onClose={() => setMessage(null)}
+      <Dialog
+        open={preview !== null}
+        onClose={closePreview}
+        aria-labelledby="resume-preview-title"
+        maxWidth="md"
+        fullWidth
+        className="resume-preview"
       >
-        <Alert
-          severity={message?.error ? "error" : "success"}
-          onClose={() => setMessage(null)}
-        >
-          {message?.text}
+        <DialogTitle id="resume-preview-title">
+          이력서 미리보기
+          <IconButton onClick={closePreview} aria-label="미리보기 닫기">
+            <CloseOutlinedIcon />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent>
+          <label htmlFor="resume-field">복사할 항목</label>
+          <select
+            id="resume-field"
+            value={preview ?? 0}
+            onChange={(event) => {
+              setPreview(Number(event.target.value));
+              setMessage("");
+            }}
+          >
+            {fields.map(({ title }, index) => (
+              <option key={title} value={index}>
+                {title}
+              </option>
+            ))}
+          </select>
+          <textarea
+            key={preview}
+            readOnly
+            aria-label="복사할 내용"
+            value={fields[preview ?? 0].text}
+          />
+        </DialogContent>
+        <DialogActions>
+          <span role="status">{message}</span>
+          <Button
+            variant={preview ? "outlined" : "contained"}
+            onClick={() => copy(0)}
+          >
+            전체 복사
+          </Button>
+          {preview !== null && preview > 0 && (
+            <Button
+              variant="contained"
+              startIcon={<ContentCopyOutlinedIcon />}
+              onClick={() => copy(preview)}
+            >
+              항목 복사
+            </Button>
+          )}
+        </DialogActions>
+      </Dialog>
+      <Snackbar open={unknown} onClose={() => setUnknown(false)}>
+        <Alert severity="error" onClose={() => setUnknown(false)}>
+          알 수 없는 명령입니다.
         </Alert>
       </Snackbar>
     </>

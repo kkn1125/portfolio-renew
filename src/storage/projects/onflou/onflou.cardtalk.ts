@@ -41,12 +41,16 @@ export const onflouCardtalk = new ProjectModel({
       "Node.js·Socket.IO 기반으로 참여자·팀의 입장, 재접속, 점수와 종료 흐름을 구현하고 게임 결과 API를 연결",
     ),
     new Work(
-      "동시 요청을 고려한 게임 상태 관리",
-      "Redis 분산락·Lua 스크립트를 사용해 게임 진행 상태를 처리하고, 게임별 저장·만료 규칙을 구현",
+      "소켓 부하 테스트 설계와 모니터링 환경 구축",
+      "최대 1만 명 규모의 소켓 부하 테스트 설계 및 Grafana·Loki·Prometheus 모니터링 환경 구축·운영.",
     ),
     new Work(
-      "분산 로그 조회와 부하 테스트 구성",
-      "서버별 로그를 Loki·Grafana로 통합하고 Prometheus 지표를 연결하고 테스트 봇·게임 시나리오와 결과 보고서를 작성",
+      "재연결 안정화와 게임 중 멈춤 현상 개선",
+      "Redis Lua Script, 게임 로직 및 로그 최적화, 지수 백오프 기반 재연결 정책 적용. 재검증을 통해 연결 안정성 및 플레이 중 멈춤 현상 개선 확인.",
+    ),
+    new Work(
+      "동시 요청을 고려한 게임 상태 관리",
+      "Redis 분산락·Lua 스크립트를 사용해 게임 진행 상태를 처리하고, 게임별 저장·만료 규칙을 구현",
     ),
   ],
   isSideProject: false,
@@ -55,7 +59,7 @@ export const onflouCardtalk = new ProjectModel({
       problem: "게임 서버가 이중화되어 같은 상황의 로그가 서버별로 분산됨",
       processes: [
       "서버별 로그를 Loki에 수집하고 Grafana에서 함께 조회하도록 구성",
-      "지표 대시보드와 게임 진행 시나리오를 연결해 부하 테스트 기록 작성",
+      "Prometheus 지표를 대시보드에 연결하고 부하 테스트용 봇·게임 시나리오와 결과 보고서를 작성",
     ],
       solves: [
       "분산된 로그와 실시간 서버 지표를 함께 확인할 수 있는 운영 환경 구성",
